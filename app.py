@@ -45,7 +45,7 @@ MODALIDADES = ["Análise de CPF (Aprovado = Instalação Gratuita)", "Negativado
 
 
 # =========================================================
-# FUNÇÃO BLINDADA ANTI-BUG
+# FUNÇÕES BLINDADAS ANTI-BUG
 # =========================================================
 def render_html(html_string: str):
     html_limpo = re.sub(r'\n\s*', '', html_string)
@@ -71,12 +71,7 @@ def carregar_logo_base64(caminho: Path):
     return None
 
 LOGO_B64 = carregar_logo_base64(LOGO_FILE)
-
-# Logo Pequena (Header)
 LOGO_HTML = f'<img src="data:image/png;base64,{LOGO_B64}" alt="Inexa Telecom" style="height:46px;width:auto;object-fit:contain;">' if LOGO_B64 else '<span style="font-size:1.6rem;font-weight:900;color:#D61C24;">inexa TELECOM</span>'
-
-# Logo Grande (Dentro do Hero Vermelho)
-LOGO_HERO_HTML = f'<img src="data:image/png;base64,{LOGO_B64}" alt="Inexa Telecom" style="width:100%; max-width:280px; height:auto; object-fit:contain;">' if LOGO_B64 else '<span style="font-size:3rem;font-weight:900;color:#fff;">inexa TELECOM</span>'
 
 
 # =========================================================
@@ -108,7 +103,7 @@ def montar_link_whatsapp(dados: dict) -> str:
 
 
 # =========================================================
-# CSS (DESIGN ATUALIZADO COM A LOGO NO HERO)
+# CSS (DESIGN ATUALIZADO COM O SELO DE BENEFÍCIOS)
 # =========================================================
 CSS = """
 <style>
@@ -137,7 +132,11 @@ html, body, [class*="css"], .stApp { font-family: 'Montserrat', sans-serif; colo
 .inexa-hero::after { content: ""; position: absolute; top: 0; left: -120%; width: 55%; height: 100%; background: linear-gradient(115deg, transparent 0%, rgba(255,255,255,.14) 50%, transparent 100%); animation: shineSweep 5.5s infinite ease-in-out; pointer-events: none; }
 .hero-content-wrapper { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 20px; }
 .hero-left { flex: 1; }
-.hero-right { display: flex; justify-content: center; align-items: center; background: rgba(255, 255, 255, 0.95); padding: 20px 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); backdrop-filter: blur(10px); }
+.hero-right-graphic { display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.1); padding: 24px; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.2); backdrop-filter: blur(10px); box-shadow: 0 8px 32px rgba(0,0,0,0.15); min-width: 280px; text-align: center; }
+.graphic-icon { font-size: 3rem; margin-bottom: 8px; text-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+.graphic-title { font-size: 1.1rem; font-weight: 800; color: #fff; margin-bottom: 12px; line-height: 1.2; }
+.graphic-list { list-style: none; padding: 0; margin: 0; font-size: 0.85rem; color: #FFE4E6; font-weight: 600; line-height: 1.8; text-align: left; }
+.graphic-list li { display: flex; align-items: center; gap: 8px; }
 .hero-kicker { font-size: .85rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #FFE4E6; margin-bottom: 6px; }
 .hero-main-title { font-size: 2.65rem; font-weight: 900; line-height: 1.08; color: #fff; margin: 0 0 18px 0; }
 .hero-sub-label { font-size: .82rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #FECDD3; margin-bottom: 6px; }
@@ -215,8 +214,8 @@ div[data-testid="stFormSubmitButton"] > button:hover, div[data-testid="stForm"] 
     .hero-main-title { font-size: 1.9rem; }
     .hero-val { font-size: 2.3rem; }
     .inexa-hero { padding: 26px 20px; }
-    .hero-content-wrapper { flex-direction: column-reverse; text-align: center; }
-    .hero-right { padding: 15px; width: 100%; max-width: 300px; margin: 0 auto; }
+    .hero-content-wrapper { flex-direction: column; text-align: center; }
+    .hero-right-graphic { width: 100%; margin-top: 15px; min-width: 100%; padding: 20px; }
     .hero-price-row { justify-content: center; }
     .trust-bar { grid-template-columns: repeat(2, 1fr); }
     .white-header { padding: 12px 16px; }
@@ -258,8 +257,8 @@ render_html(f"""
 </div>
 """)
 
-# === AQUI FOI FEITA A MUDANÇA DO HERO ===
-render_html(f"""
+# === AQUI ESTÁ O NOVO CARD DA DIREITA (SELO DE BENEFÍCIOS) ===
+render_html("""
 <div class="inexa-hero">
     <div class="hero-content-wrapper">
         <div class="hero-left">
@@ -273,8 +272,14 @@ render_html(f"""
                 <span class="hero-mes">,00/mês</span>
             </div>
         </div>
-        <div class="hero-right">
-            {LOGO_HERO_HTML}
+        <div class="hero-right-graphic">
+            <div class="graphic-icon">🚀</div>
+            <div class="graphic-title">Tudo em um<br>só lugar</div>
+            <ul class="graphic-list">
+                <li>🍿 Streamings Inclusos</li>
+                <li>⚽ Esportes ao Vivo</li>
+                <li>📺 Canais de TV</li>
+            </ul>
         </div>
     </div>
     <div class="hero-info-strip">
