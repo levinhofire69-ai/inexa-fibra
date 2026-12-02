@@ -94,7 +94,7 @@ MODALIDADES = [
     "Negativado (Plano 100 Mbps, pode aumentar • Taxa de adesão maior)",
 ]
 
-CSS_OFICIAL = textwrap.dedent(
+CSS_ANIMADO = textwrap.dedent(
     """
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap');
@@ -107,7 +107,7 @@ CSS_OFICIAL = textwrap.dedent(
         }
 
         .stApp {
-            background-color: #F6F6F7;
+            background-color: #F4F5F7;
         }
 
         .block-container {
@@ -116,9 +116,50 @@ CSS_OFICIAL = textwrap.dedent(
             padding-bottom: 3rem;
         }
 
+        /* Keyframes de animacao */
+        @keyframes fadeSlideUp {
+            0% {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% {
+                box-shadow: 0 8px 22px rgba(214, 28, 36, 0.28);
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 12px 30px rgba(214, 28, 36, 0.48);
+                transform: scale(1.015);
+            }
+        }
+
+        @keyframes shineSweep {
+            0% {
+                left: -120%;
+            }
+            60%, 100% {
+                left: 140%;
+            }
+        }
+
+        @keyframes floatDot {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-3px);
+            }
+        }
+
         /* Faixa superior vermelha */
         .top-red-bar {
-            background: #D61C24;
+            background: linear-gradient(90deg, #B9121B 0%, #D61C24 50%, #B9121B 100%);
             color: #FFFFFF;
             font-size: 0.78rem;
             font-weight: 600;
@@ -127,6 +168,16 @@ CSS_OFICIAL = textwrap.dedent(
             display: flex;
             justify-content: space-between;
             align-items: center;
+            animation: fadeSlideUp 0.45s ease both;
+        }
+        .live-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #4ADE80;
+            border-radius: 50%;
+            margin-right: 6px;
+            animation: floatDot 1.6s infinite ease-in-out;
         }
 
         /* Barra branca principal */
@@ -134,11 +185,12 @@ CSS_OFICIAL = textwrap.dedent(
             background: #FFFFFF;
             padding: 14px 24px;
             border-radius: 0 0 12px 12px;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.06);
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 18px;
+            margin-bottom: 20px;
+            animation: fadeSlideUp 0.55s ease both;
         }
         .brand-wrap {
             display: flex;
@@ -160,29 +212,56 @@ CSS_OFICIAL = textwrap.dedent(
         }
         .header-links {
             display: flex;
-            gap: 18px;
-            font-size: 0.84rem;
-            font-weight: 600;
-            color: #4B5563;
+            gap: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #374151;
         }
-        .header-ref-badge {
+        .header-links span {
+            transition: color 0.2s ease, transform 0.2s ease;
+            cursor: default;
+        }
+        .header-links span:hover {
+            color: #D61C24;
+            transform: translateY(-1px);
+        }
+        .header-tag-fibra {
             background: #FEF2F2;
             color: #D61C24;
             border: 1px solid #FECACA;
-            padding: 6px 12px;
+            padding: 6px 14px;
             border-radius: 999px;
             font-size: 0.78rem;
             font-weight: 700;
         }
 
-        /* Hero Vermelho estilo Site Inexa */
+        /* Hero Vermelho animado */
         .inexa-hero {
-            background: radial-gradient(circle at 75% 35%, #F02830 0%, #C8141C 52%, #990B12 100%);
-            border-radius: 18px;
+            position: relative;
+            overflow: hidden;
+            background: radial-gradient(circle at 78% 35%, #F22932 0%, #C8141C 55%, #8F0910 100%);
+            border-radius: 20px;
             padding: 38px 34px;
             color: #FFFFFF;
             margin-bottom: 34px;
-            box-shadow: 0 14px 32px rgba(214, 28, 36, 0.22);
+            box-shadow: 0 16px 36px rgba(214, 28, 36, 0.24);
+            animation: fadeSlideUp 0.65s ease both;
+        }
+        .inexa-hero::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 55%;
+            height: 100%;
+            background: linear-gradient(
+                115deg,
+                transparent 0%,
+                rgba(255, 255, 255, 0.14) 50%,
+                transparent 100%
+            );
+            animation: shineSweep 5.5s infinite ease-in-out;
+            pointer-events: none;
         }
         .hero-kicker {
             font-size: 0.85rem;
@@ -193,7 +272,7 @@ CSS_OFICIAL = textwrap.dedent(
             margin-bottom: 6px;
         }
         .hero-main-title {
-            font-size: 2.6rem;
+            font-size: 2.65rem;
             font-weight: 900;
             line-height: 1.08;
             color: #FFFFFF;
@@ -215,12 +294,13 @@ CSS_OFICIAL = textwrap.dedent(
             margin-bottom: 18px;
         }
         .hero-mega-pill {
-            background: #1F2937;
+            background: #111827;
             color: #FFFFFF;
             font-size: 1.25rem;
             font-weight: 800;
             padding: 8px 16px;
             border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.16);
         }
         .hero-rs {
             font-size: 1.1rem;
@@ -228,7 +308,7 @@ CSS_OFICIAL = textwrap.dedent(
             color: #FFE4E6;
         }
         .hero-val {
-            font-size: 3rem;
+            font-size: 3.1rem;
             font-weight: 900;
             color: #FFFFFF;
             line-height: 1;
@@ -239,25 +319,27 @@ CSS_OFICIAL = textwrap.dedent(
             color: #FFE4E6;
         }
         .hero-info-strip {
-            background: rgba(17, 24, 39, 0.34);
+            background: rgba(17, 24, 39, 0.38);
             border: 1px solid rgba(255, 255, 255, 0.22);
             border-radius: 12px;
             padding: 12px 16px;
             font-size: 0.88rem;
             color: #FFFFFF;
-            line-height: 1.5;
+            line-height: 1.55;
         }
 
         /* Título da seção de planos */
         .plans-heading {
             text-align: center;
             margin-bottom: 26px;
+            animation: fadeSlideUp 0.7s ease both;
         }
         .plans-mini-tag {
             color: #D61C24;
             font-size: 0.82rem;
             font-weight: 700;
             margin-bottom: 6px;
+            animation: floatDot 2.4s infinite ease-in-out;
         }
         .plans-heading h2 {
             font-size: 2.15rem;
@@ -274,20 +356,22 @@ CSS_OFICIAL = textwrap.dedent(
             margin: 0;
         }
 
-        /* Card branco de plano igual ao site */
+        /* Card branco de plano animado */
         .site-plan-card {
             background: #FFFFFF;
-            border: 1px solid #ECECEF;
+            border: 1px solid #E5E7EB;
             border-radius: 18px;
             padding: 26px 20px 22px 20px;
             text-align: center;
             box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
             margin-bottom: 18px;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+            animation: fadeSlideUp 0.75s ease both;
         }
         .site-plan-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 14px 30px rgba(214, 28, 36, 0.12);
+            transform: translateY(-7px) scale(1.01);
+            box-shadow: 0 18px 36px rgba(214, 28, 36, 0.16);
+            border-color: #F87171;
         }
         .card-mega-title {
             font-size: 1.7rem;
@@ -318,9 +402,6 @@ CSS_OFICIAL = textwrap.dedent(
             font-size: 0.8rem;
             color: #4B5563;
             line-height: 1.65;
-        }
-        .card-perks b {
-            color: #D61C24;
         }
         .card-apartir {
             font-size: 0.78rem;
@@ -354,23 +435,30 @@ CSS_OFICIAL = textwrap.dedent(
             margin-bottom: 14px;
         }
         .card-btn-visual {
-            background: #D61C24;
+            background: linear-gradient(90deg, #D61C24 0%, #E11D48 100%);
             color: #FFFFFF;
             font-weight: 700;
             font-size: 0.88rem;
             padding: 10px 16px;
             border-radius: 999px;
             display: block;
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+        .site-plan-card:hover .card-btn-visual {
+            filter: brightness(1.07);
+            transform: scale(1.02);
         }
 
         /* Caixa de regras e cadastro */
         .info-panel {
             background: #FFFFFF;
             border: 1px solid #E5E7EB;
+            border-left: 5px solid #D61C24;
             border-radius: 16px;
             padding: 20px 22px;
-            margin-bottom: 20px;
+            margin-bottom: 22px;
             box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+            animation: fadeSlideUp 0.8s ease both;
         }
         .info-panel h3 {
             font-size: 1.15rem;
@@ -381,7 +469,7 @@ CSS_OFICIAL = textwrap.dedent(
         .info-panel p, .info-panel li {
             font-size: 0.88rem;
             color: #374151;
-            line-height: 1.6;
+            line-height: 1.65;
         }
 
         div[data-testid="stForm"] {
@@ -391,25 +479,29 @@ CSS_OFICIAL = textwrap.dedent(
             border-radius: 18px !important;
             padding: 24px !important;
             box-shadow: 0 10px 26px rgba(15, 23, 42, 0.05) !important;
+            animation: fadeSlideUp 0.85s ease both;
         }
         div[data-testid="stFormSubmitButton"] > button {
             width: 100%;
-            background: #D61C24;
+            background: linear-gradient(90deg, #D61C24 0%, #E11D48 100%);
             color: #FFFFFF !important;
             font-weight: 700;
             font-size: 0.98rem;
             border: none;
             border-radius: 999px;
-            padding: 0.75rem 1.4rem;
+            padding: 0.78rem 1.4rem;
+            animation: pulseGlow 2.8s infinite ease-in-out;
+            transition: transform 0.2s ease, background 0.2s ease;
         }
         div[data-testid="stFormSubmitButton"] > button:hover {
-            background: #B0141B;
+            background: linear-gradient(90deg, #B0141B 0%, #BE123C 100%);
             color: #FFFFFF !important;
+            transform: translateY(-2px);
         }
     </style>
     """
 )
-st.markdown(CSS_OFICIAL, unsafe_allow_html=True)
+st.markdown(CSS_ANIMADO, unsafe_allow_html=True)
 
 
 def conectar_google_sheets():
@@ -433,8 +525,7 @@ def salvar_lead(registro: dict) -> None:
 
 def montar_link_whatsapp(dados: dict) -> str:
     mensagem = (
-        f"Olá Eduardo! Cliente indicado por *{VENDEDOR_REF}* via pré-cadastro online:\n"
-        f"- *Indicado por:* {VENDEDOR_REF}\n"
+        f"Olá Eduardo! Novo pré-cadastro (Ref. interna: {VENDEDOR_REF}):\n"
         f"- *Nome:* {dados['nome']}\n"
         f"- *Telefones:* {dados['telefones']}\n"
         f"- *CPF:* {dados['cpf']}\n"
@@ -463,7 +554,7 @@ def render_card(p: dict):
                 <span class="card-price-num">{p['valor']}</span>
                 <span class="card-price-cents">{p['centavos']}/mês</span>
             </div>
-            <div class="card-consultor">Indicação: {VENDEDOR_REF} • Atendimento WhatsApp</div>
+            <div class="card-consultor">Atendimento rápido via WhatsApp</div>
             <div class="card-btn-visual">Contratar 👇</div>
         </div>
         """,
@@ -473,10 +564,10 @@ def render_card(p: dict):
 
 # --- TOPO ESTILO SITE INEXA ---
 st.markdown(
-    f"""
+    """
     <div class="top-red-bar">
-        <span>📍 Mato Grosso • Fibra Óptica</span>
-        <span>Atendimento indicado por {VENDEDOR_REF}</span>
+        <span><span class="live-dot"></span>Mato Grosso • Fibra Óptica</span>
+        <span>Atendimento digital rápido</span>
     </div>
     <div class="white-header">
         <div class="brand-wrap">
@@ -488,7 +579,7 @@ st.markdown(
             <span>Regras</span>
             <span>Pré-Cadastro</span>
         </div>
-        <div class="header-ref-badge">Indicação: {VENDEDOR_REF}</div>
+        <div class="header-tag-fibra">⚡ 100% Fibra Óptica</div>
     </div>
     """,
     unsafe_allow_html=True,
@@ -496,7 +587,7 @@ st.markdown(
 
 # --- HERO VERMELHO ---
 st.markdown(
-    f"""
+    """
     <div class="inexa-hero">
         <div class="hero-kicker">CONECTAMOS O MATO GROSSO COM</div>
         <h1 class="hero-main-title">Fibra Óptica<br>de Qualidade</h1>
@@ -552,23 +643,23 @@ if BANNER_EXCLUSIVOS.exists() or BANNER_PREMIUM.exists():
 
 # --- CONDIÇÕES E CADASTRO ---
 st.markdown(
-    f"""
+    """
     <div class="info-panel">
-        <h3>📋 Condições para contratação (Indicação: {VENDEDOR_REF})</h3>
+        <h3>📋 Condições para contratação</h3>
         <ul style="margin-bottom:0; padding-left:18px;">
             <li><b>Análise de CPF:</b> Realizamos análise no CPF; sendo aprovado, a <b>instalação é gratuita</b>.</li>
             <li><b>Negativados:</b> Plano inicial de <b>100 Mbps</b> (pode aumentar) com <b>taxa de adesão maior</b> (consulte detalhes no atendimento).</li>
             <li><b>Equipamentos e fidelidade:</b> Equipamentos em regime de <b>comodato</b> e <b>fidelização de 12 meses</b> no contrato.</li>
             <li><b>Vencimento e prazo:</b> Vencimento padrão <b>dia 10</b>; prazo de <b>03 a 05 dias úteis</b> para instalação após assinatura do link do contrato.</li>
-            <li><b>Cadastro:</b> Preencha abaixo e, no WhatsApp com o Eduardo, envie a foto do documento (<b>RG/CPF ou CNH</b>).</li>
+            <li><b>Cadastro:</b> Preencha abaixo e, no WhatsApp, envie a foto do documento (<b>RG/CPF ou CNH</b>).</li>
         </ul>
     </div>
     """,
     unsafe_allow_html=True,
 )
 
-st.markdown(f"### 📝 Pré-Cadastro — Indicação: {VENDEDOR_REF}")
-st.caption("Ao enviar, seu cadastro fica salvo e você abre o WhatsApp do Eduardo já identificado com a indicação do Ricardo.")
+st.markdown("### 📝 Pré-Cadastro Rápido")
+st.caption("Preencha seus dados para registrar o pedido e seguir direto para o atendimento no WhatsApp.")
 
 with st.form("form_pre_cadastro_inexa", clear_on_submit=False):
     col_esq, col_dir = st.columns(2)
@@ -587,7 +678,7 @@ with st.form("form_pre_cadastro_inexa", clear_on_submit=False):
         height=88,
     )
 
-    submitted = st.form_submit_button("Registrar e ir para o WhatsApp (Indicação Ricardo)")
+    submitted = st.form_submit_button("Registrar e ir para o WhatsApp")
 
 if submitted:
     if not all([nome.strip(), telefones.strip(), cpf.strip(), email.strip(), endereco.strip()]):
@@ -611,5 +702,5 @@ if submitted:
             st.warning(f"Aviso ao gravar na planilha: {e}")
 
         link_wa = montar_link_whatsapp(registro)
-        st.success(f"Pré-cadastro salvo com indicação de {VENDEDOR_REF}! Clique no botão abaixo para falar com o Eduardo e enviar a foto do documento (RG/CPF ou CNH).")
-        st.link_button("👉 Finalizar no WhatsApp do Eduardo agora", link_wa, use_container_width=True)
+        st.success("Pré-cadastro salvo! Clique no botão abaixo para falar no WhatsApp e enviar a foto do documento (RG/CPF ou CNH).")
+        st.link_button("👉 Finalizar no WhatsApp agora", link_wa, use_container_width=True)
