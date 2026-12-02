@@ -45,13 +45,9 @@ MODALIDADES = ["Análise de CPF (Aprovado = Instalação Gratuita)", "Negativado
 
 
 # =========================================================
-# FUNÇÃO BLINDADA ANTI-BUG (A SOLUÇÃO)
+# FUNÇÃO BLINDADA ANTI-BUG
 # =========================================================
 def render_html(html_string: str):
-    """
-    Essa função remove TODAS as quebras de linha e espaços extras.
-    Isso impede que o Streamlit transforme o HTML em um "bloco de código".
-    """
     html_limpo = re.sub(r'\n\s*', '', html_string)
     st.markdown(html_limpo, unsafe_allow_html=True)
 
@@ -75,7 +71,12 @@ def carregar_logo_base64(caminho: Path):
     return None
 
 LOGO_B64 = carregar_logo_base64(LOGO_FILE)
+
+# Logo Pequena (Header)
 LOGO_HTML = f'<img src="data:image/png;base64,{LOGO_B64}" alt="Inexa Telecom" style="height:46px;width:auto;object-fit:contain;">' if LOGO_B64 else '<span style="font-size:1.6rem;font-weight:900;color:#D61C24;">inexa TELECOM</span>'
+
+# Logo Grande (Dentro do Hero Vermelho)
+LOGO_HERO_HTML = f'<img src="data:image/png;base64,{LOGO_B64}" alt="Inexa Telecom" style="width:100%; max-width:280px; height:auto; object-fit:contain;">' if LOGO_B64 else '<span style="font-size:3rem;font-weight:900;color:#fff;">inexa TELECOM</span>'
 
 
 # =========================================================
@@ -107,7 +108,7 @@ def montar_link_whatsapp(dados: dict) -> str:
 
 
 # =========================================================
-# CSS (DESIGN)
+# CSS (DESIGN ATUALIZADO COM A LOGO NO HERO)
 # =========================================================
 CSS = """
 <style>
@@ -134,15 +135,18 @@ html, body, [class*="css"], .stApp { font-family: 'Montserrat', sans-serif; colo
 /* HERO */
 .inexa-hero { position: relative; overflow: hidden; background: radial-gradient(circle at 78% 35%, #F22932, #C8141C 55%, #8F0910); border-radius: 20px; padding: 38px 34px; color: #fff; margin-bottom: 22px; box-shadow: 0 16px 36px rgba(214,28,36,.24); animation: fadeSlideUp .65s ease both; }
 .inexa-hero::after { content: ""; position: absolute; top: 0; left: -120%; width: 55%; height: 100%; background: linear-gradient(115deg, transparent 0%, rgba(255,255,255,.14) 50%, transparent 100%); animation: shineSweep 5.5s infinite ease-in-out; pointer-events: none; }
+.hero-content-wrapper { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 20px; }
+.hero-left { flex: 1; }
+.hero-right { display: flex; justify-content: center; align-items: center; background: rgba(255, 255, 255, 0.95); padding: 20px 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); backdrop-filter: blur(10px); }
 .hero-kicker { font-size: .85rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #FFE4E6; margin-bottom: 6px; }
 .hero-main-title { font-size: 2.65rem; font-weight: 900; line-height: 1.08; color: #fff; margin: 0 0 18px 0; }
 .hero-sub-label { font-size: .82rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #FECDD3; margin-bottom: 6px; }
-.hero-price-row { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+.hero-price-row { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
 .hero-mega-pill { background: #111827; color: #fff; font-size: 1.25rem; font-weight: 800; padding: 8px 16px; border-radius: 10px; border: 1px solid rgba(255,255,255,.16); }
 .hero-rs { font-size: 1.1rem; font-weight: 700; color: #FFE4E6; }
 .hero-val { font-size: 3.1rem; font-weight: 900; color: #fff; line-height: 1; }
 .hero-mes { font-size: .95rem; font-weight: 600; color: #FFE4E6; }
-.hero-info-strip { background: rgba(17,24,39,.38); border: 1px solid rgba(255,255,255,.22); border-radius: 12px; padding: 12px 16px; font-size: .88rem; color: #fff; line-height: 1.55; }
+.hero-info-strip { background: rgba(17,24,39,.38); border: 1px solid rgba(255,255,255,.22); border-radius: 12px; padding: 12px 16px; font-size: .88rem; color: #fff; line-height: 1.55; width: 100%; }
 
 /* TRUST BAR */
 .trust-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 30px; animation: fadeSlideUp .7s ease both; }
@@ -190,7 +194,7 @@ div[data-testid="stForm"] input::placeholder, div[data-testid="stForm"] textarea
 div[data-testid="stForm"] [data-baseweb="select"] > div { background-color: #1F2937 !important; color: #fff !important; border: 1px solid #374151 !important; border-radius: 10px !important; }
 div[data-testid="stForm"] [data-baseweb="select"] span, div[data-testid="stForm"] [data-baseweb="select"] div { color: #fff !important; -webkit-text-fill-color: #fff !important; }
 
-/* DROPDOWN DO SELECT (LEGÍVEL) */
+/* DROPDOWN DO SELECT */
 div[data-baseweb="popover"] { background: #fff !important; }
 div[data-baseweb="popover"] ul[role="listbox"] { background: #fff !important; }
 div[data-baseweb="popover"] li[role="option"] { color: #111827 !important; background: #fff !important; font-weight: 600 !important; }
@@ -211,6 +215,9 @@ div[data-testid="stFormSubmitButton"] > button:hover, div[data-testid="stForm"] 
     .hero-main-title { font-size: 1.9rem; }
     .hero-val { font-size: 2.3rem; }
     .inexa-hero { padding: 26px 20px; }
+    .hero-content-wrapper { flex-direction: column-reverse; text-align: center; }
+    .hero-right { padding: 15px; width: 100%; max-width: 300px; margin: 0 auto; }
+    .hero-price-row { justify-content: center; }
     .trust-bar { grid-template-columns: repeat(2, 1fr); }
     .white-header { padding: 12px 16px; }
     .header-links { display: none; }
@@ -251,16 +258,24 @@ render_html(f"""
 </div>
 """)
 
-render_html("""
+# === AQUI FOI FEITA A MUDANÇA DO HERO ===
+render_html(f"""
 <div class="inexa-hero">
-    <div class="hero-kicker">CONECTAMOS O MATO GROSSO COM</div>
-    <h1 class="hero-main-title">Fibra Óptica<br>de Qualidade</h1>
-    <div class="hero-sub-label">PLANOS À PARTIR DE</div>
-    <div class="hero-price-row">
-        <span class="hero-mega-pill">500 Mega</span>
-        <span class="hero-rs">R$</span>
-        <span class="hero-val">99</span>
-        <span class="hero-mes">,00/mês</span>
+    <div class="hero-content-wrapper">
+        <div class="hero-left">
+            <div class="hero-kicker">CONECTAMOS O MATO GROSSO COM</div>
+            <h1 class="hero-main-title">Fibra Óptica<br>de Qualidade</h1>
+            <div class="hero-sub-label">PLANOS À PARTIR DE</div>
+            <div class="hero-price-row">
+                <span class="hero-mega-pill">500 Mega</span>
+                <span class="hero-rs">R$</span>
+                <span class="hero-val">99</span>
+                <span class="hero-mes">,00/mês</span>
+            </div>
+        </div>
+        <div class="hero-right">
+            {LOGO_HERO_HTML}
+        </div>
     </div>
     <div class="hero-info-strip">
         ✅ <b>Análise de CPF:</b> aprovado, <b>instalação gratuita</b> &nbsp;|&nbsp;
