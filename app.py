@@ -1,3 +1,4 @@
+import textwrap
 import urllib.parse
 from datetime import datetime
 from pathlib import Path
@@ -108,8 +109,7 @@ MODALIDADES = [
     "Negativado (Plano 100 Mbps, pode aumentar • Taxa de adesão maior)",
 ]
 
-# --- CSS TECH + GAMER ALTO CONTRASTE ---
-st.markdown(
+CSS_ESTILO = textwrap.dedent(
     """
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
@@ -137,7 +137,6 @@ st.markdown(
             padding-bottom: 3.5rem;
         }
 
-        /* Topbar Gamer/Tech */
         .tech-nav {
             background: rgba(17, 20, 30, 0.92);
             border: 1px solid rgba(255, 255, 255, 0.10);
@@ -179,7 +178,6 @@ st.markdown(
             border-radius: 999px;
         }
 
-        /* Hero Gamer/Tech */
         .hero-tech {
             background: linear-gradient(135deg, rgba(153, 17, 27, 0.92) 0%, rgba(24, 27, 41, 0.96) 62%, rgba(12, 14, 22, 0.98) 100%);
             border: 1px solid rgba(255, 42, 66, 0.38);
@@ -231,7 +229,6 @@ st.markdown(
             border-radius: 10px;
         }
 
-        /* Section Header */
         .sec-title-box {
             margin: 8px 0 18px 0;
         }
@@ -248,7 +245,6 @@ st.markdown(
             margin: 0;
         }
 
-        /* Plan Cards */
         .gamer-card {
             background: #121520;
             border: 1px solid rgba(255, 255, 255, 0.10);
@@ -355,7 +351,6 @@ st.markdown(
             margin-right: 6px;
         }
 
-        /* Rules Cards */
         .rule-box {
             background: #121520;
             border: 1px solid rgba(255, 255, 255, 0.10);
@@ -378,7 +373,6 @@ st.markdown(
             margin: 0;
         }
 
-        /* Form Container & High-Contrast Inputs */
         .form-box {
             background: #121520;
             border: 1px solid rgba(255, 255, 255, 0.12);
@@ -433,10 +427,234 @@ st.markdown(
             color: #FFFFFF !important;
         }
 
-        /* Tabs */
         button[data-baseweb="tab"] {
             color: #CBD5E1 !important;
             font-weight: 700 !important;
         }
         button[data-baseweb="tab"][aria-selected="true"] {
-            color:
+            color: #FF2A42 !important;
+        }
+    </style>
+    """
+)
+st.markdown(CSS_ESTILO, unsafe_allow_html=True)
+
+
+def conectar_google_sheets():
+    scopes = [
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/drive",
+    ]
+    creds = Credentials.from_service_account_info(
+        st.secrets["gcp_service_account"], scopes=scopes
+    )
+    client = gspread.authorize(creds)
+    return client.open(NOME_PLANILHA_GOOGLE).sheet1
+
+
+def salvar_lead(registro: dict) -> None:
+    sheet = conectar_google_sheets()
+    if not sheet.get_all_values():
+        sheet.append_row(list(registro.keys()))
+    sheet.append_row(list(registro.values()))
+
+
+def montar_link_whatsapp(dados: dict) -> str:
+    mensagem = (
+        f"Olá Eduardo! Fiz o pré-cadastro pelo link do {VENDEDOR_REF} e quero finalizar a contratação:\n"
+        f"- *Nome:* {dados['nome']}\n"
+        f"- *Telefones:* {dados['telefones']}\n"
+        f"- *CPF:* {dados['cpf']}\n"
+        f"- *E-mail:* {dados['email']}\n"
+        f"- *Endereço (CEP, casa, ref.):* {dados['endereco']}\n"
+        f"- *Plano:* {dados['plano']}\n"
+        f"- *Modalidade:* {dados['modalidade']}\n"
+        f"- *Vencimento:* Dia 10 (padrão)\n"
+        f"- *Prazo:* 03 a 05 dias úteis após assinatura do link do contrato\n\n"
+        f"Vou enviar a foto do documento (RG/CPF ou CNH) por aqui para seguir com o cadastro."
+    )
+    return f"https://wa.me/{WHATSAPP_EDUARDO}?text={urllib.parse.quote(mensagem)}"
+
+
+def renderizar_card_plano(plano: dict):
+    classe_card = "gamer-card gamer-card-pro" if plano["destaque"] else "gamer-card"
+    itens_html = "".join(
+        [f'<li><span class="bullet-cyan">▸</span>{item}</li>' for item in plano["beneficios"]]
+    )
+    st.markdown(
+        f"""
+        <div class="{classe_card}">
+            <div class="card-pill">{plano['badge']}</div>
+            <div class="card-plan-label">{plano['tag_plano']}</div>
+            <div class="card-mega">{plano['mega']} <span>MEGA</span></div>
+            <div class="card-price-box">
+                <span class="card-rs">R$</span>
+                <span class="card-val">{plano['preco_int']}</span>
+                <span class="card-cent">{plano['preco_dec']}</span>
+                <span class="card-per">/mês</span>
+            </div>
+            <ul class="card-list">
+                {itens_html}
+            </ul>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+# --- TOPBAR ---
+st.markdown(
+    """
+    <div class="tech-nav">
+        <div class="tech-brand">
+            <span class="tech-logo-main">inexa</span>
+            <span class="tech-logo-sub">TELECOM • FIBER & GAMES</span>
+        </div>
+        <div class="tech-status">⚡ Fibra Óptica Disponível</div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+# --- HERO ---
+st.markdown(
+    """
+    <div class="hero-tech">
+        <div class="hero-kicker">🎮 Alta Velocidade • Streaming • Canais ao Vivo</div>
+        <h1>Conexão de fibra feita para jogar, assistir e trabalhar sem travar</h1>
+        <p>
+            Planos de 500 a 900 Mega com +20 mil títulos no App da Watch e canais ao vivo.
+            Aprovado na análise de CPF tem <b>instalação gratuita</b>; para <b>negativados</b>, plano inicial de <b>100 Mbps</b> (pode aumentar) com <b>taxa de adesão maior</b>.
+        </p>
+        <div class="hero-chips">
+            <div class="hero-chip">✅ Aprovado no CPF = Instalação Gratuita</div>
+            <div class="hero-chip">🎯 Negativado: 100 Mbps+ (taxa de adesão maior)</div>
+            <div class="hero-chip">📅 Vencimento dia 10 • 03 a 05 dias úteis</div>
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+# --- PLANOS ---
+st.markdown(
+    """
+    <div class="sec-title-box">
+        <h2>Planos de Fibra Óptica</h2>
+        <p>Equipamentos em regime de comodato e fidelização de 12 meses no contrato</p>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+tab1, tab2 = st.tabs(["🔥 Planos Exclusivos (500 a 700 Mega)", "👑 Planos Premium (800 e 900 Mega)"])
+
+with tab1:
+    cols = st.columns(3)
+    for idx, plano in enumerate(PLANOS_EXCLUSIVOS):
+        with cols[idx]:
+            renderizar_card_plano(plano)
+    if BANNER_EXCLUSIVOS.exists():
+        with st.expander("🖼️ Ver arte oficial — Planos Exclusivos"):
+            st.image(str(BANNER_EXCLUSIVOS), use_container_width=True)
+
+with tab2:
+    cols_p = st.columns(2)
+    for idx, plano in enumerate(PLANOS_PREMIUM):
+        with cols_p[idx]:
+            renderizar_card_plano(plano)
+    if BANNER_PREMIUM.exists():
+        with st.expander("🖼️ Ver arte oficial — Planos Premium"):
+            st.image(str(BANNER_PREMIUM), use_container_width=True)
+
+st.write("")
+
+# --- CONDIÇÕES ---
+r1, r2, r3 = st.columns(3)
+with r1:
+    st.markdown(
+        """
+        <div class="rule-box">
+            <div class="rule-title">🛡️ Análise & Negativado</div>
+            <p class="rule-text">
+                Realizamos análise no CPF; sendo aprovado, a <b>instalação é gratuita</b>. Para <b>negativados</b>, o plano é de <b>100 Mbps</b> (pode aumentar) com <b>taxa de adesão maior</b>.
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+with r2:
+    st.markdown(
+        """
+        <div class="rule-box">
+            <div class="rule-title">⚙️ Contrato & Prazo</div>
+            <p class="rule-text">
+                Equipamentos em <b>comodato</b> e <b>fidelização de 12 meses</b>. Vencimento padrão <b>dia 10</b> e prazo de <b>03 a 05 dias úteis</b> para instalação após assinatura do link do contrato.
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+with r3:
+    st.markdown(
+        """
+        <div class="rule-box">
+            <div class="rule-title">🪪 Envio para Cadastro</div>
+            <p class="rule-text">
+                Preencha e-mail, telefones, CEP, nome e número da casa, ponto de referência e plano. No WhatsApp, envie a foto do documento (<b>RG/CPF ou CNH</b>).
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+# --- FORMULÁRIO ---
+st.markdown('<div class="form-box">', unsafe_allow_html=True)
+st.markdown("### 🚀 Pré-Cadastro Rápido")
+st.caption("Registre seus dados e siga direto para o WhatsApp para enviar a foto do documento (RG/CPF ou CNH).")
+
+with st.form("form_pre_cadastro", clear_on_submit=False):
+    col_a, col_b = st.columns(2)
+    with col_a:
+        nome = st.text_input("Nome completo *", placeholder="Ex.: João da Silva")
+        telefones = st.text_input("Telefones para contato *", placeholder="Ex.: (66) 99999-9999 / (66) 98888-8888")
+        cpf = st.text_input("CPF *", placeholder="000.000.000-00")
+    with col_b:
+        email = st.text_input("E-mail *", placeholder="cliente@exemplo.com")
+        plano_escolhido = st.selectbox("Plano que deseja contratar *", OPCOES_PLANO_FORM)
+        modalidade_escolhida = st.selectbox("Modalidade de contratação *", MODALIDADES)
+
+    endereco = st.text_area(
+        "CEP, nome e número da casa e ponto de referência *",
+        placeholder="Ex.: CEP 78700-000, Rua das Flores, casa/nº 120, ponto de referência: próximo ao mercado...",
+        height=90,
+    )
+
+    submitted = st.form_submit_button("Registrar e abrir WhatsApp do Eduardo")
+
+if submitted:
+    if not all([nome.strip(), telefones.strip(), cpf.strip(), email.strip(), endereco.strip()]):
+        st.error("Preencha todos os campos obrigatórios (*) antes de continuar.")
+    else:
+        registro = {
+            "data_hora": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "indicacao": VENDEDOR_REF,
+            "nome": nome.strip(),
+            "telefones": telefones.strip(),
+            "cpf": cpf.strip(),
+            "email": email.strip(),
+            "endereco": endereco.strip().replace("\n", " | "),
+            "plano": plano_escolhido,
+            "modalidade": modalidade_escolhida,
+            "vencimento": "Dia 10 (padrão)",
+        }
+        try:
+            salvar_lead(registro)
+        except Exception as e:
+            st.warning(f"Aviso ao gravar na planilha: {e}")
+
+        link_wa = montar_link_whatsapp(registro)
+        st.success("Pré-cadastro salvo! Clique no botão abaixo para abrir o WhatsApp e enviar a foto do documento (RG/CPF ou CNH).")
+        st.link_button("👉 Finalizar no WhatsApp agora", link_wa, use_container_width=True)
+
+st.markdown("</div>", unsafe_allow_html=True)
