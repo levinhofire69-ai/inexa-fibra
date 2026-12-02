@@ -1,3 +1,4 @@
+import base64
 import textwrap
 import urllib.parse
 from datetime import datetime
@@ -16,6 +17,7 @@ st.set_page_config(
 WHATSAPP_EDUARDO = "5566992247094"
 VENDEDOR_REF = "Ricardo"
 NOME_PLANILHA_GOOGLE = "Leads_Inexa_Ricardo"
+LOGO_FILE = Path("image_a07785.png")
 BANNER_EXCLUSIVOS = Path("image_950398.jpg")
 BANNER_PREMIUM = Path("image_950e7d.jpg")
 
@@ -94,6 +96,20 @@ MODALIDADES = [
     "Negativado (Plano 100 Mbps, pode aumentar • Taxa de adesão maior)",
 ]
 
+
+def carregar_logo_base64(caminho: Path) -> str | None:
+    if caminho.exists():
+        return base64.b64encode(caminho.read_bytes()).decode("utf-8")
+    return None
+
+
+LOGO_B64 = carregar_logo_base64(LOGO_FILE)
+LOGO_HTML = (
+    f'<img src="data:image/png;base64,{LOGO_B64}" alt="Inexa Telecom" style="height:44px; width:auto; object-fit:contain;">'
+    if LOGO_B64
+    else '<span style="font-size:1.8rem;font-weight:900;color:#D61C24;">inexa TELECOM</span>'
+)
+
 CSS_ANIMADO = textwrap.dedent(
     """
     <style>
@@ -103,7 +119,7 @@ CSS_ANIMADO = textwrap.dedent(
 
         html, body, [class*="css"] {
             font-family: 'Montserrat', sans-serif;
-            color: #1F2937;
+            color: #111827;
         }
 
         .stApp {
@@ -116,11 +132,10 @@ CSS_ANIMADO = textwrap.dedent(
             padding-bottom: 3rem;
         }
 
-        /* Keyframes de animacao */
         @keyframes fadeSlideUp {
             0% {
                 opacity: 0;
-                transform: translateY(18px);
+                transform: translateY(16px);
             }
             100% {
                 opacity: 1;
@@ -134,7 +149,7 @@ CSS_ANIMADO = textwrap.dedent(
                 transform: scale(1);
             }
             50% {
-                box-shadow: 0 12px 30px rgba(214, 28, 36, 0.48);
+                box-shadow: 0 12px 30px rgba(214, 28, 36, 0.46);
                 transform: scale(1.015);
             }
         }
@@ -157,7 +172,6 @@ CSS_ANIMADO = textwrap.dedent(
             }
         }
 
-        /* Faixa superior vermelha */
         .top-red-bar {
             background: linear-gradient(90deg, #B9121B 0%, #D61C24 50%, #B9121B 100%);
             color: #FFFFFF;
@@ -180,7 +194,6 @@ CSS_ANIMADO = textwrap.dedent(
             animation: floatDot 1.6s infinite ease-in-out;
         }
 
-        /* Barra branca principal */
         .white-header {
             background: #FFFFFF;
             padding: 14px 24px;
@@ -192,34 +205,15 @@ CSS_ANIMADO = textwrap.dedent(
             margin-bottom: 20px;
             animation: fadeSlideUp 0.55s ease both;
         }
-        .brand-wrap {
-            display: flex;
-            flex-direction: column;
-            line-height: 1;
-        }
-        .brand-inexa {
-            font-size: 2rem;
-            font-weight: 900;
-            color: #D61C24;
-            letter-spacing: -0.04em;
-        }
-        .brand-telecom {
-            font-size: 0.65rem;
-            font-weight: 800;
-            color: #1F2937;
-            letter-spacing: 0.24em;
-            margin-top: 2px;
-        }
         .header-links {
             display: flex;
             gap: 20px;
             font-size: 0.85rem;
             font-weight: 700;
-            color: #374151;
+            color: #1F2937;
         }
         .header-links span {
             transition: color 0.2s ease, transform 0.2s ease;
-            cursor: default;
         }
         .header-links span:hover {
             color: #D61C24;
@@ -235,7 +229,6 @@ CSS_ANIMADO = textwrap.dedent(
             font-weight: 700;
         }
 
-        /* Hero Vermelho animado */
         .inexa-hero {
             position: relative;
             overflow: hidden;
@@ -328,7 +321,6 @@ CSS_ANIMADO = textwrap.dedent(
             line-height: 1.55;
         }
 
-        /* Título da seção de planos */
         .plans-heading {
             text-align: center;
             margin-bottom: 26px;
@@ -351,12 +343,11 @@ CSS_ANIMADO = textwrap.dedent(
             color: #D61C24;
         }
         .plans-heading p {
-            color: #6B7280;
+            color: #4B5563;
             font-size: 0.92rem;
             margin: 0;
         }
 
-        /* Card branco de plano animado */
         .site-plan-card {
             background: #FFFFFF;
             border: 1px solid #E5E7EB;
@@ -400,12 +391,12 @@ CSS_ANIMADO = textwrap.dedent(
             padding: 0;
             margin: 0 0 16px 0;
             font-size: 0.8rem;
-            color: #4B5563;
+            color: #374151;
             line-height: 1.65;
         }
         .card-apartir {
             font-size: 0.78rem;
-            color: #6B7280;
+            color: #4B5563;
             text-align: left;
             padding-left: 10px;
         }
@@ -431,7 +422,7 @@ CSS_ANIMADO = textwrap.dedent(
         }
         .card-consultor {
             font-size: 0.76rem;
-            color: #6B7280;
+            color: #4B5563;
             margin-bottom: 14px;
         }
         .card-btn-visual {
@@ -449,7 +440,6 @@ CSS_ANIMADO = textwrap.dedent(
             transform: scale(1.02);
         }
 
-        /* Caixa de regras e cadastro */
         .info-panel {
             background: #FFFFFF;
             border: 1px solid #E5E7EB;
@@ -468,23 +458,72 @@ CSS_ANIMADO = textwrap.dedent(
         }
         .info-panel p, .info-panel li {
             font-size: 0.88rem;
-            color: #374151;
+            color: #1F2937;
             line-height: 1.65;
+        }
+
+        /* Titulo e subtitulo do formulario com contraste alto */
+        .form-header-title {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: #111827 !important;
+            margin: 10px 0 4px 0;
+        }
+        .form-header-sub {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #374151 !important;
+            margin: 0 0 14px 0;
         }
 
         div[data-testid="stForm"] {
             background: #FFFFFF !important;
-            border: 1px solid #E5E7EB !important;
-            border-top: 4px solid #D61C24 !important;
+            border: 1px solid #D1D5DB !important;
+            border-top: 5px solid #D61C24 !important;
             border-radius: 18px !important;
             padding: 24px !important;
-            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.05) !important;
+            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06) !important;
             animation: fadeSlideUp 0.85s ease both;
         }
+        div[data-testid="stForm"] label,
+        div[data-testid="stForm"] [data-testid="stWidgetLabel"] p,
+        div[data-testid="stForm"] .stMarkdown p {
+            color: #111827 !important;
+            font-weight: 700 !important;
+            font-size: 0.88rem !important;
+            opacity: 1 !important;
+        }
+        div[data-testid="stForm"] input,
+        div[data-testid="stForm"] textarea {
+            background-color: #1F2937 !important;
+            color: #FFFFFF !important;
+            -webkit-text-fill-color: #FFFFFF !important;
+            border: 1px solid #374151 !important;
+            border-radius: 10px !important;
+        }
+        div[data-testid="stForm"] input::placeholder,
+        div[data-testid="stForm"] textarea::placeholder {
+            color: #D1D5DB !important;
+            -webkit-text-fill-color: #D1D5DB !important;
+            opacity: 1 !important;
+        }
+        div[data-testid="stForm"] [data-baseweb="select"] > div {
+            background-color: #1F2937 !important;
+            color: #FFFFFF !important;
+            border: 1px solid #374151 !important;
+            border-radius: 10px !important;
+        }
+        div[data-testid="stForm"] [data-baseweb="select"] span,
+        div[data-testid="stForm"] [data-baseweb="select"] div {
+            color: #FFFFFF !important;
+            -webkit-text-fill-color: #FFFFFF !important;
+        }
+
         div[data-testid="stFormSubmitButton"] > button {
             width: 100%;
             background: linear-gradient(90deg, #D61C24 0%, #E11D48 100%);
             color: #FFFFFF !important;
+            -webkit-text-fill-color: #FFFFFF !important;
             font-weight: 700;
             font-size: 0.98rem;
             border: none;
@@ -495,7 +534,6 @@ CSS_ANIMADO = textwrap.dedent(
         }
         div[data-testid="stFormSubmitButton"] > button:hover {
             background: linear-gradient(90deg, #B0141B 0%, #BE123C 100%);
-            color: #FFFFFF !important;
             transform: translateY(-2px);
         }
     </style>
@@ -562,18 +600,15 @@ def render_card(p: dict):
     )
 
 
-# --- TOPO ESTILO SITE INEXA ---
+# --- TOPO COM LOGO ---
 st.markdown(
-    """
+    f"""
     <div class="top-red-bar">
         <span><span class="live-dot"></span>Mato Grosso • Fibra Óptica</span>
         <span>Atendimento digital rápido</span>
     </div>
     <div class="white-header">
-        <div class="brand-wrap">
-            <span class="brand-inexa">inexa</span>
-            <span class="brand-telecom">TELECOM</span>
-        </div>
+        <div>{LOGO_HTML}</div>
         <div class="header-links">
             <span>Planos</span>
             <span>Regras</span>
@@ -658,8 +693,13 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-st.markdown("### 📝 Pré-Cadastro Rápido")
-st.caption("Preencha seus dados para registrar o pedido e seguir direto para o atendimento no WhatsApp.")
+st.markdown(
+    """
+    <div class="form-header-title">📝 Pré-Cadastro Rápido</div>
+    <p class="form-header-sub">Preencha seus dados para registrar o pedido e seguir direto para o atendimento no WhatsApp.</p>
+    """,
+    unsafe_allow_html=True,
+)
 
 with st.form("form_pre_cadastro_inexa", clear_on_submit=False):
     col_esq, col_dir = st.columns(2)
