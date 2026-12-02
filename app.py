@@ -1,6 +1,7 @@
 import base64
 import textwrap
 import urllib.parse
+import re
 from datetime import datetime
 from pathlib import Path
 
@@ -44,14 +45,15 @@ MODALIDADES = ["Análise de CPF (Aprovado = Instalação Gratuita)", "Negativado
 
 
 # =========================================================
-# HELPERS (CORREÇÃO DO BUG DE HTML)
+# FUNÇÃO BLINDADA ANTI-BUG (A SOLUÇÃO)
 # =========================================================
 def render_html(html_string: str):
     """
-    Função mágica que corrige o bug do Streamlit.
-    Remove a indentação para o Streamlit não achar que é um bloco de código.
+    Essa função remove TODAS as quebras de linha e espaços extras.
+    Isso impede que o Streamlit transforme o HTML em um "bloco de código".
     """
-    st.markdown(textwrap.dedent(html_string).strip(), unsafe_allow_html=True)
+    html_limpo = re.sub(r'\n\s*', '', html_string)
+    st.markdown(html_limpo, unsafe_allow_html=True)
 
 
 def _btn_width_kwargs():
@@ -231,7 +233,7 @@ if "lead_enviado" not in st.session_state:
 
 
 # =========================================================
-# RENDERIZAÇÃO DA PÁGINA (USANDO render_html)
+# RENDERIZAÇÃO DA PÁGINA
 # =========================================================
 render_html(f"""
 <div class="top-red-bar">
@@ -286,7 +288,6 @@ render_html("""
 </div>
 """)
 
-# --- FUNÇÃO DOS CARDS CORRIGIDA ---
 def render_card(p: dict):
     perks_html = "".join(f"<li>{item}</li>" for item in p["itens"])
     popular_class = "is-popular" if p["popular"] else ""
